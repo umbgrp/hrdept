@@ -1,0 +1,10 @@
+{
+  "name": "Umbrella HR Personnel Vault",
+  "short_name": "HR Vault",
+  "description": "Multi-Hospital Personnel File HR Vault, Bulk Excel/CSV Import & NABH Staff List Generator",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#B91C1C",
+  "icons": []
+}
