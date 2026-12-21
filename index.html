@@ -1,0 +1,836 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Umbrella HR Vault — Office Edition (v11)</title>
+  <style>
+    :root { --brand:#991b1b; --brand-dark:#450a0a; --gold:#eab308; --bg:#f4f6f9; --card:#fff; --text:#0f172a; --muted:#64748b; --ok:#15803d; --warn:#b45309; --err:#b91c1c; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Arial,system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    .topbar { background:linear-gradient(90deg,var(--brand-dark),var(--brand)); color:#fff; padding:13px 20px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; position:sticky; top:0; z-index:30; }
+    .topbar h1 { margin:0; font-size:18px; }
+    .topbar small { color:#fde68a; display:block; font-size:12px; }
+    .wrap { max-width:1280px; margin:18px auto; padding:0 14px 48px; }
+    .card { background:var(--card); border:1px solid #e2e8f0; border-radius:12px; padding:16px; margin-bottom:14px; box-shadow:0 1px 4px rgba(15,23,42,0.04); }
+    .grid-3 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; }
+    .hosp-card { border:1px solid #e2e8f0; border-radius:12px; padding:15px; background:#fff; cursor:pointer; transition:.15s ease; }
+    .hosp-card:hover { border-color:var(--brand); transform:translateY(-2px); }
+    .btn { border:none; border-radius:8px; padding:8px 13px; font-weight:600; cursor:pointer; font-size:13px; display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
+    .btn-red { background:var(--brand); color:#fff; }
+    .btn-gold { background:var(--gold); color:#111; }
+    .btn-light { background:#e2e8f0; color:#0f172a; }
+    .btn-dark { background:#0f172a; color:#fff; }
+    .btn-sm { padding:5px 9px; font-size:12px; }
+    .input, select { width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:7px 10px; font-size:13px; background:#fff; }
+    label { font-size:12px; font-weight:600; color:#334155; display:block; margin-bottom:3px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { border-bottom:1px solid #e2e8f0; padding:8px; text-align:left; vertical-align:middle; }
+    th { background:#f8fafc; font-weight:700; }
+    .badge { padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; display:inline-block; }
+    .ok { background:#dcfce7; color:var(--ok); }
+    .warn { background:#fef3c7; color:var(--warn); }
+    .err { background:#fee2e2; color:var(--err); }
+    .hidden { display:none !important; }
+    .row-actions { display:flex; gap:5px; flex-wrap:wrap; }
+    .modal { position:fixed; inset:0; background:rgba(15,23,42,0.58); display:flex; align-items:center; justify-content:center; z-index:60; padding:14px; }
+    .modal-box { background:#fff; border-radius:14px; max-width:860px; width:100%; max-height:92vh; overflow:auto; padding:18px; }
+    .thumb-photo { width:34px; height:42px; object-fit:cover; border-radius:4px; border:1px solid #cbd5e1; }
+    .thumb-empty { width:34px; height:42px; border:1px dashed #94a3b8; border-radius:4px; display:inline-flex; align-items:center; justify-content:center; font-size:8px; color:#64748b; text-align:center; }
+    #printPreviewOverlay { position:fixed; inset:0; background:#475569; z-index:100; overflow:auto; padding:16px; }
+    .print-toolbar { max-width:210mm; margin:0 auto 12px; background:#0f172a; color:#fff; padding:10px 14px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; position:sticky; top:0; }
+    .a4-page { width:210mm; min-height:278mm; margin:0 auto 16px; background:#fff; padding:9mm 11mm; color:#111; box-shadow:0 4px 18px rgba(0,0,0,0.3); page-break-after:always; display:flex; flex-direction:column; justify-content:flex-start; font-size:12px; line-height:1.48; }
+    .a4-page-body { flex:1 0 auto; }
+    .doc-footer { margin-top:16px; padding-top:8px; border-top:1px solid #94a3b8; display:flex; justify-content:space-between; font-size:11px; flex-shrink:0; }
+    .a4-page:last-child { page-break-after:auto; }
+    .lh-box { border-bottom:2px solid #991b1b; padding-bottom:6px; margin-bottom:10px; text-align:center; }
+    .lh-img { max-height:75px; max-width:100%; object-fit:contain; display:block; margin:0 auto; }
+    .lh-title { font-size:18px; font-weight:800; color:#991b1b; margin:0; }
+    .lh-sub { font-size:11px; color:#334155; margin:2px 0 0; }
+    .doc-heading { background:#f1f5f9; border:1px solid #334155; text-align:center; font-weight:800; font-size:13px; padding:5px 8px; margin:6px 0 10px; text-transform:uppercase; }
+    .doc-table { width:100%; border-collapse:collapse; margin-bottom:10px; font-size:11.5px; }
+    .doc-table th, .doc-table td { border:1px solid #334155; padding:5px 7px; text-align:left; vertical-align:top; }
+    .doc-table th { background:#f8fafc; }
+    
+    .sig-row { margin-top:28px; display:flex; justify-content:space-between; gap:16px; font-size:11.5px; font-weight:600; }
+    .sig-box { text-align:center; min-width:130px; border-top:1px solid #334155; padding-top:4px; }
+    .id-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .id-card { border:2px solid #991b1b; border-radius:10px; padding:10px 12px; background:#fff; page-break-inside:avoid; font-size:12px; }
+    @media print {
+      body > *:not(#printPreviewOverlay) { display:none !important; }
+      #printPreviewOverlay { position:static !important; background:#fff !important; padding:0 !important; }
+      .print-toolbar { display:none !important; }
+      .a4-page { width:100% !important; min-height:277mm !important; margin:0 !important; padding:6mm 8mm !important; box-shadow:none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>☂ Umbrella HR Vault</h1>
+      <small>Always and Anywhere With You • Office Cloud-Synced Edition (v11)</small>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <button type="button" class="btn btn-light btn-sm" id="btnHome">🏥 Hospitals</button>
+      <button type="button" class="btn btn-gold btn-sm" id="btnSyncCloud">☁ Sync Hospitals</button>
+      <a class="btn btn-light btn-sm" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1d58mC_UIPaUPpRaEp_Ywy62ILMLPCV-CX3FTrTiMftg/edit">📊 Back-Office Sheet</a>
+      <button type="button" class="btn btn-dark btn-sm" id="btnOpenAdmin">🔐 Super Admin</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="viewHospitals">
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <h2 style="margin:0;font-size:18px;">All Hospitals (Shared Office View)</h2>
+          <p style="margin:4px 0 0;color:var(--muted);font-size:13px;">Every office login sees all synced hospitals. Click a hospital to fetch staff, attach photos, and print 17-page dossiers.</p>
+        </div>
+        <button type="button" class="btn btn-red" id="btnNewHospital">+ Add Hospital</button>
+      </div>
+      <div id="hospitalGrid" class="grid-3"></div>
+    </section>
+
+    <section id="viewWorkspace" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;">
+          <div>
+            <button type="button" class="btn btn-light btn-sm" id="btnBackHospitals">← All Hospitals</button>
+            <h2 id="wsTitle" style="margin:8px 0 2px;font-size:20px;color:var(--brand);"></h2>
+            <div id="wsMeta" style="font-size:12px;color:var(--muted);"></div>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-light btn-sm" id="btnEditHospital">⚙ Letterheads &amp; Signatories</button>
+            <button type="button" class="btn btn-dark btn-sm" id="btnCopyFormLink">🔗 Copy Form Link</button>
+            <button type="button" class="btn btn-light btn-sm" id="btnFetchSheets">🔄 Fetch Sheets</button>
+            <a class="btn btn-light btn-sm" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1d58mC_UIPaUPpRaEp_Ywy62ILMLPCV-CX3FTrTiMftg/edit">📊 Back-Office Sheet</a>
+            <button type="button" class="btn btn-gold btn-sm" id="btnAllFullFiles">⬇ Export All 17-Page Files</button>
+            <button type="button" class="btn btn-red btn-sm" id="btnAllIdCards">🪪 Export All ID Cards</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+        <input class="input" id="empSearch" placeholder="Search by ID, Name, Designation, or Department..." style="max-width:340px;" />
+        <div class="row-actions">
+          <button type="button" class="btn btn-light btn-sm" data-cat="ALL">All</button>
+          <button type="button" class="btn btn-light btn-sm" data-cat="CONSULTANT">Consultants</button>
+          <button type="button" class="btn btn-light btn-sm" data-cat="RMO">RMO</button>
+          <button type="button" class="btn btn-light btn-sm" data-cat="NURSE">Nursing</button>
+          <button type="button" class="btn btn-light btn-sm" data-cat="PARAMED">Paramedical</button>
+          <button type="button" class="btn btn-light btn-sm" data-cat="ADMIN">Admin</button>
+        </div>
+      </div>
+
+      <div class="card" style="overflow:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Photo</th>
+              <th>Employee ID</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Designation / Dept</th>
+              <th>Joining Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="empTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="hospModal" class="modal hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;">Hospital Profile, Signatories &amp; Letterheads</h3>
+        <button type="button" class="btn btn-light btn-sm" id="closeHospModal">✕</button>
+      </div>
+      <div class="grid-3">
+        <div><label>Hospital ID</label><input class="input" id="cfg_id" placeholder="HOSP-001" /></div>
+        <div><label>Hospital Name *</label><input class="input" id="cfg_name" /></div>
+        <div><label>Registration / Address / Contact</label><input class="input" id="cfg_tagline" /></div>
+        <div><label>HR Manager</label><input class="input" id="cfg_hr" /></div>
+        <div><label>RMO</label><input class="input" id="cfg_rmo" /></div>
+        <div><label>Quality Manager</label><input class="input" id="cfg_qm" /></div>
+        <div><label>Medical Director</label><input class="input" id="cfg_director" /></div>
+        <div><label>Infection Control Nurse</label><input class="input" id="cfg_icn" /></div>
+        <div><label>Biomedical Engineer</label><input class="input" id="cfg_bme" /></div>
+        <div><label>Consultant Pathologist</label><input class="input" id="cfg_path" /></div>
+        <div><label>Consultant Radiologist</label><input class="input" id="cfg_rad" /></div>
+      </div>
+      <div class="grid-3" style="margin-top:12px;">
+        <div><label>Hospital Letterhead</label><input type="file" id="cfg_lh_hosp" accept="image/*" class="input" /></div>
+        <div><label>Lab Letterhead</label><input type="file" id="cfg_lh_lab" accept="image/*" class="input" /></div>
+        <div><label>Radiology Letterhead</label><input type="file" id="cfg_lh_rad" accept="image/*" class="input" /></div>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-light" id="cancelHospModal">Cancel</button>
+        <button type="button" class="btn btn-red" id="saveHospModal">Save &amp; Sync Globally</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminModal" class="modal hidden">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;">Super Admin — Global Sheet &amp; Access Controls</h3>
+        <button type="button" class="btn btn-light btn-sm" id="closeAdminModal">✕</button>
+      </div>
+      <div id="adminAuthPane">
+        <label>Administrator Passcode</label>
+        <div style="display:flex;gap:8px;max-width:360px;">
+          <input type="password" class="input" id="adminPinInput" placeholder="Enter passcode" />
+          <button type="button" class="btn btn-red" id="btnUnlockAdmin">Unlock</button>
+        </div>
+      </div>
+      <div id="adminConsolePane" class="hidden">
+        <div class="card" style="background:#f8fafc;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+          <strong style="font-size:13px;">Direct Sheets</strong>
+          <div class="row-actions">
+            <a class="btn btn-dark btn-sm" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1d58mC_UIPaUPpRaEp_Ywy62ILMLPCV-CX3FTrTiMftg/edit">📊 Back-Office Sheet</a>
+            <a class="btn btn-light btn-sm" target="_blank" rel="noopener" href="https://docs.google.com/spreadsheets/d/1yqKsIlJeGlJd7vB7qeAKkUYrAWH96EqORtuxch5Zhzs/edit">📋 Hospital HR Sheet</a>
+          </div>
+        </div>
+        <div style="overflow:auto;">
+          <table>
+            <thead><tr><th>Hospital</th><th>Status</th><th>Valid Till</th><th>Code</th><th>Controls</th></tr></thead>
+            <tbody id="adminLicenseRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="printPreviewOverlay" class="hidden">
+    <div class="print-toolbar">
+      <strong id="printTitle">Document Preview</strong>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-gold btn-sm" onclick="window.print()">🖨 Print / Save PDF</button>
+        <button type="button" class="btn btn-light btn-sm" id="closePrintOverlay">✕ Close</button>
+      </div>
+    </div>
+    <div id="printPagesContainer"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'umbrella_hr_v11_cloud';
+    const ADMIN_PASSCODE = 'ADMIN2026';
+    const GATEWAY_URL = 'https://script.google.com/macros/s/AKfycbyZkOI8oTQ2nrJTRlFbx4PaQkUWf4t-ve4jmgETEkZlzr3p9rcfQi27XqeovjtdZITCBg/exec';
+
+    const DEFAULT_DATA = {
+      licenses: { 'HOSP-001': { status:'ACTIVE', validTill:'2027-12-31', code:'UMB-HOSP01' } },
+      hospitals: [{
+        id:'HOSP-001', name:'Umbrella Multi-Specialty Hospital',
+        tagline:'105 SMCT Building, Kanpur Nagar • Contact: 9027654321',
+        hr:'HR Manager', rmo:'Resident Medical Officer', qm:'Quality Manager',
+        director:'Medical Director', icn:'Infection Control Nurse', bme:'Biomedical Engineer',
+        path:'Consultant Pathologist (MD)', rad:'Consultant Radiologist (DMRD)',
+        lhHospital:'', lhLab:'', lhRad:''
+      }],
+      employees: []
+    };
+
+    function loadDb() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const p = JSON.parse(raw);
+        if (!Array.isArray(p.hospitals) || !p.hospitals.length) p.hospitals = DEFAULT_DATA.hospitals;
+        if (!Array.isArray(p.employees)) p.employees = [];
+        if (!p.licenses) p.licenses = {};
+        return p;
+      } catch (_) { return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+    }
+
+    let db = loadDb();
+    let activeHospitalId = null;
+    let editingHospitalId = null;
+    let activeCatFilter = 'ALL';
+
+    function saveDb() { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); }
+    function getHospital(id) { return db.hospitals.find(h => h.id === id); }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    async function pullGlobalConfig() {
+      try {
+        const res = await fetch(GATEWAY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getConfig' })
+        });
+        const data = JSON.parse(await res.text());
+        if (data.ok && Array.isArray(data.hospitals) && data.hospitals.length) {
+          db.hospitals = data.hospitals;
+          db.licenses = data.licenses || db.licenses;
+          saveDb();
+          if (!activeHospitalId) renderHospitals();
+        }
+      } catch (_) {}
+    }
+
+    async function pushGlobalConfig() {
+      try {
+        await fetch(GATEWAY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveConfig', hospitals: db.hospitals, licenses: db.licenses })
+        });
+      } catch (_) {}
+    }
+
+    function parseLocalDate(iso) {
+      if (!iso) return null;
+      const m = String(iso).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      const d = new Date(iso);
+      return isNaN(d) ? null : d;
+    }
+    function fmtDate(iso, addDays = 0) {
+      const d = parseLocalDate(iso);
+      if (!d) return iso ? String(iso) : '-';
+      d.setDate(d.getDate() + addDays);
+      return d.toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' });
+    }
+    function calcAge(dob) {
+      if (!dob) return '-';
+      const b = new Date(dob); if (isNaN(b)) return '-';
+      const t = new Date(); let age = t.getFullYear() - b.getFullYear();
+      if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) age--;
+      return age > 0 ? age : '-';
+    }
+    function appraisalInfo(doj) {
+      if (!doj) return { ok:false, dateStr:'-', text:'N/A' };
+      const d = new Date(doj); if (isNaN(d)) return { ok:false, dateStr:'-', text:String(doj) };
+      const elig = new Date(d); elig.setFullYear(elig.getFullYear() + 1);
+      const ok = new Date() >= elig;
+      return { ok, dateStr:fmtDate(elig.toISOString()), text: ok ? 'Eligible (1+ Yr)' : 'Locked till ' + elig.toISOString().slice(0,10) };
+    }
+    function rand(min, max, dec = 0) {
+      const v = min + Math.random() * (max - min);
+      return dec ? v.toFixed(dec) : Math.round(v);
+    }
+
+    function getPhotoSrc(e) {
+      if (e.PHOTO_BASE64 && e.PHOTO_BASE64.startsWith('data:image')) return e.PHOTO_BASE64;
+      if (e.PHOTO_URL && e.PHOTO_URL.startsWith('http')) return e.PHOTO_URL;
+      return '';
+    }
+    function photoBoxHtml(e, w = 74, h = 92) {
+      const src = getPhotoSrc(e);
+      if (src) return `<img src="${src}" style="width:${w}px;height:${h}px;object-fit:cover;border:1px solid #334155;border-radius:4px;display:block;" alt="Photo" />`;
+      return `<div style="width:${w}px;height:${h}px;border:1.5px dashed #64748b;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:9px;color:#64748b;padding:4px;background:#f8fafc;">AFFIX<br/>PHOTOGRAPH</div>`;
+    }
+    function lhHeader(h, kind = 'hospital') {
+      const img = kind === 'lab' ? (h.lhLab || h.lhHospital) : (kind === 'rad' ? (h.lhRad || h.lhHospital) : h.lhHospital);
+      if (img) return `<div class="lh-box"><img src="${img}" class="lh-img" alt="Letterhead" /></div>`;
+      const dept = kind === 'lab' ? ' — PATHOLOGY LAB' : (kind === 'rad' ? ' — RADIOLOGY' : '');
+      return `<div class="lh-box"><div class="lh-title">${esc(h.name)}${dept}</div><div class="lh-sub">${esc(h.tagline || '')}</div></div>`;
+    }
+    function pageWrap(headerHtml, bodyHtml, docCode, leftSign) {
+      return `<div class="a4-page"><div class="a4-page-body">${headerHtml}${bodyHtml}</div><div class="doc-footer"><span>${esc(leftSign || '')}</span><strong>${esc(docCode)}</strong></div></div>`;
+    }
+
+    function buildAll17Pages(e, h) {
+      const app = appraisalInfo(e.DATE_OF_JOINING);
+      const age = calcAge(e.DATE_OF_BIRTH);
+      const fullAddr = [e.ADDRESS, e.CITY, e.STATE, e.PIN_CODE].filter(Boolean).join(', ');
+      const dJoin = fmtDate(e.DATE_OF_JOINING, 0);
+      const dSample = fmtDate(e.DATE_OF_JOINING, 0), dAnal = fmtDate(e.DATE_OF_JOINING, 1), dRep = fmtDate(e.DATE_OF_JOINING, 2), dInd = fmtDate(e.DATE_OF_JOINING, 3), dPriv = fmtDate(e.DATE_OF_JOINING, 5);
+      const repBase = Math.floor(40000 + Math.random() * 9000);
+      const cat = (e.STAFF_CATEGORY || 'PARAMED').toUpperCase();
+      const gross = Number(String(e.SALARY || '0').replace(/[^0-9.]/g, '')) || 0;
+      const basic = gross ? Math.round(gross * 0.55) : 0;
+      const hra = gross ? Math.round(gross * 0.25) : 0;
+      const otherAllow = gross ? Math.max(0, gross - basic - hra) : 0;
+      const refNo = `${h.id}/HR/${new Date().getFullYear()}/${e.EMP_ID}`;
+
+      const hrLabel = h.hr || 'HR Manager';
+      const rmoLabel = h.rmo || 'RMO / HOD';
+      const qmLabel = h.qm || 'Quality Manager';
+      const dirLabel = h.director || 'Medical Director';
+      const icnLabel = h.icn || 'Infection Control Nurse';
+      const pathLabel = h.path || 'Consultant Pathologist';
+      const radLabel = h.rad || 'Consultant Radiologist';
+
+      const empHdr = `
+        <table class="doc-table">
+          <tr><th style="width:22%;">Employee Name</th><td>${esc(e.NAME_OF_EMPLOYEE)}</td><th style="width:20%;">Employee ID</th><td>${esc(e.EMP_ID)}</td></tr>
+          <tr><th>Father's Name</th><td>${esc(e.FATHERS_NAME || '-')}</td><th>Category</th><td>${esc(cat)}</td></tr>
+          <tr><th>Designation</th><td>${esc(e.POST)}</td><th>Department</th><td>${esc(e.DEPARTMENT || '-')}</td></tr>
+          <tr><th>Qualification</th><td>${esc(e.QUALIFICATION || '-')}</td><th>Reg. / License No.</th><td>${esc(e.REGISTRATION_NO || 'N/A')}</td></tr>
+        </table>`;
+
+      const ptTbl = (id, isX=false) => `
+        <table class="doc-table">
+          <tr><th style="width:22%;">Staff / Patient Name</th><td>${esc(e.NAME_OF_EMPLOYEE)}</td><th style="width:24%;">${isX?'Request Date':'Collection Date'}</th><td>${dSample}</td></tr>
+          <tr><th>Age / Gender</th><td>${age} Years / ${esc(e.GENDER||'MALE')}</td><th>${isX?'Exposure Date':'Analysis Date'}</th><td>${dAnal}</td></tr>
+          <tr><th>Employee ID</th><td>${esc(e.EMP_ID)}</td><th>Reporting Date</th><td>${dRep}</td></tr>
+          <tr><th>Report / Ref ID</th><td>${id}</td><th>Referring Unit</th><td>HR &amp; Occupational Health</td></tr>
+        </table>`;
+
+      const p1 = pageWrap(
+        lhHeader(h),
+        `<div class="doc-heading">Page 1 — Employee Personnel File Checklist</div>
+         ${empHdr}
+         <table class="doc-table">
+           <thead><tr><th style="width:7%;">Sr.</th><th>Required Document / Credential Record</th><th style="width:18%;">Status</th><th style="width:22%;">Remarks</th></tr></thead>
+           <tbody>
+             ${[
+               ['Employment Application Form','SUBMITTED','Verified'],
+               ['Education & Degree Certificates','VERIFIED','Copy Attached'],
+               ['Previous Experience / Relieving Letters','VERIFIED',e.EXPERIENCE || 'Recorded'],
+               ['Interview Assessment Sheet','COMPLETED','Panel Approved'],
+               ['Appointment Letter & Terms','ISSUED',refNo],
+               ['Code of Conduct (Part I & II)','SIGNED','Compliance Active'],
+               ['Job Description & Role Specification','ISSUED',cat],
+               ['Training & Competency Records','ACTIVE','Scheduled'],
+               ['Pre-Employment Health Checkup & Immunization','COMPLETED','Fit for Duty'],
+               ['Health Needs & Compensation Letter','ISSUED','Active'],
+               ['Induction & Orientation Record','COMPLETED',dInd],
+               ['Annual Performance Appraisal',app.ok?'ELIGIBLE':'PENDING',app.text],
+               ['Increment / Promotion Letter','AS APPLICABLE','Review Annual'],
+               ['Privileging & Credentialing Forms','APPROVED','Active']
+             ].map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]}</td><td><strong>${x[1]}</strong></td><td>${esc(x[2])}</td></tr>`).join('')}
+           </tbody>
+         </table>
+         <div class="sig-row">
+           <div class="sig-box">${esc(hrLabel)}</div>
+           <div class="sig-box">${esc(e.NAME_OF_EMPLOYEE)}</div>
+         </div>`,
+        'HR/EFCHL-01', `${h.name} • Personnel Dossier`
+      );
+
+      const p2 = pageWrap(
+        lhHeader(h),
+        `<div class="doc-heading">Page 2 — Employment Application Form</div>
+         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:10px;">
+           <div>
+             <p style="margin:0 0 6px;">To,<br/><strong>${esc(hrLabel)}</strong>, Human Resources Department<br/><strong>${esc(h.name)}</strong></p>
+             <p style="margin:0;"><strong>Subject:</strong> Application for the position of <strong>${esc(e.POST)}</strong> (${esc(cat)})</p>
+           </div>
+           <div>${photoBoxHtml(e,82,102)}</div>
+         </div>
+         <table class="doc-table">
+           <tr><th style="width:32%;">Full Name</th><td>${esc(e.NAME_OF_EMPLOYEE)}</td></tr>
+           <tr><th>Father's Name</th><td>${esc(e.FATHERS_NAME || '-')}</td></tr>
+           <tr><th>Date of Birth / Age</th><td>${fmtDate(e.DATE_OF_BIRTH)} (${age} Years)</td></tr>
+           <tr><th>Date of Joining</th><td>${dJoin}</td></tr>
+           <tr><th>Designation &amp; Department</th><td>${esc(e.POST)} — ${esc(e.DEPARTMENT || '-')}</td></tr>
+           <tr><th>Qualification</th><td>${esc(e.QUALIFICATION || '-')}</td></tr>
+           <tr><th>Registration / Council No.</th><td>${esc(e.REGISTRATION_NO || 'N/A')}</td></tr>
+           <tr><th>Prior Experience</th><td>${esc(e.EXPERIENCE || '-')}</td></tr>
+           <tr><th>Primary Contact No.</th><td>${esc(e.PHONE || '-')}</td></tr>
+           <tr><th>Residential Address</th><td>${esc(fullAddr || '-')}</td></tr>
+         </table>
+         <p style="font-size:11.5px;">I hereby declare that the particulars stated above are true and complete. Any misrepresentation may lead to termination of employment as per institutional rules.</p>
+         <div class="sig-row">
+           <div class="sig-box">Date: ${dJoin}</div>
+           <div class="sig-box">${esc(e.NAME_OF_EMPLOYEE)}</div>
+         </div>`,
+        'HR/APP-02', h.name
+      );
+
+      const p3 = pageWrap(
+        lhHeader(h),
+        `<div class="doc-heading">Page 3 — Interview Assessment Sheet</div>
+         ${empHdr}
+         <p style="font-size:11.5px;"><strong>Assessment Scale:</strong> 1 = Poor, 2 = Below Average, 3 = Satisfactory, 4 = Good, 5 = Excellent</p>
+         <table class="doc-table">
+           <thead><tr><th style="width:7%;">Sr.</th><th>Competency / Evaluation Criteria</th><th style="width:12%;">Max</th><th style="width:12%;">Score</th><th style="width:24%;">Interviewer Notes</th></tr></thead>
+           <tbody>
+             ${[
+               ['Academic Credentials & Clinical/Domain Knowledge','Meets criteria'],
+               ['Relevant Hospital / Healthcare Experience','Verified'],
+               ['Communication, Empathy & Patient Courtesy','Clear'],
+               ['Professional Grooming & Punctuality','Satisfactory'],
+               ['Teamwork & Multi-disciplinary Coordination','Good'],
+               ['Emergency Response & Safety Awareness','Prepared']
+             ].map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]}</td><td>5</td><td><strong>${rand(4,5)}</strong></td><td>${x[1]}</td></tr>`).join('')}
+           </tbody>
+         </table>
+         <table class="doc-table">
+           <tr><th style="width:28%;">Panel Recommendation</th><td><strong>SELECTED FOR APPOINTMENT</strong></td></tr>
+           <tr><th>Proposed Designation</th><td>${esc(e.POST)} (${esc(cat)})</td></tr>
+         </table>
+         <div class="sig-row">
+           <div class="sig-box">${esc(hrLabel)}</div>
+           <div class="sig-box">${esc(rmoLabel)}</div>
+           <div class="sig-box">${esc(dirLabel)}</div>
+         </div>`,
+        'HR/IAS-03', 'Selection Committee'
+      );
+
+      const p4 = pageWrap(
+        lhHeader(h),
+        `<div class="doc-heading">Page 4 — Appointment Letter</div>
+         <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:10px;">
+           <span><strong>Ref No.:</strong> ${esc(refNo)}</span>
+           <span><strong>Date:</strong> ${dJoin}</span>
+         </div>
+         <p style="margin:0 0 8px;">To,<br/><strong>${esc(e.NAME_OF_EMPLOYEE)}</strong><br/>S/o or D/o: ${esc(e.FATHERS_NAME || '-')}<br/>${esc(fullAddr || 'Address on Record')}</p>
+         <p><strong>Subject: Appointment as ${esc(e.POST)} (${esc(e.DEPARTMENT || 'Operations')})</strong></p>
+         <p>Dear <strong>${esc(e.NAME_OF_EMPLOYEE)}</strong>,</p>
+         <p>With reference to your application and subsequent interview assessment, the management of <strong>${esc(h.name)}</strong> is pleased to appoint you as <strong>${esc(e.POST)}</strong> in the <strong>${esc(e.DEPARTMENT || 'General')}</strong> department effective <strong>${dJoin}</strong>, subject to the following terms and conditions:</p>
+         <table class="doc-table">
+           <thead><tr><th>Compensation Component</th><th style="text-align:right;">Amount (INR / Month)</th></tr></thead>
+           <tbody>
+             <tr><td>Basic Pay</td><td style="text-align:right;">${gross ? basic.toLocaleString('en-IN') : 'As Agreed'}</td></tr>
+             <tr><td>House Rent / Accommodation Allowance</td><td style="text-align:right;">${gross ? hra.toLocaleString('en-IN') : 'As Agreed'}</td></tr>
+             <tr><td>Other / Special Allowances</td><td style="text-align:right;">${gross ? otherAllow.toLocaleString('en-IN') : 'As Agreed'}</td></tr>
+             <tr><th>Gross Monthly Emoluments</th><th style="text-align:right;">${gross ? gross.toLocaleString('en-IN') : esc(e.SALARY || 'As Agreed')}</th></tr>
+           </tbody>
+         </table>
+         <ol style="font-size:11.5px;line-height:1.55;padding-left:18px;margin:8px 0 12px;">
+           <li><strong>Probation &amp; Confirmation:</strong> You will remain on probation for an initial period of six months, subject to satisfactory performance and statutory credential verification.</li>
+           <li><strong>Duties &amp; Shift Roster:</strong> You shall perform duties assigned by your reporting authority, including rotational/emergency shifts as required for continuous hospital care.</li>
+           <li><strong>Standards &amp; Ethics:</strong> You must strictly adhere to NABH quality protocols, infection control guidelines, biomedical waste rules, and patient confidentiality.</li>
+           <li><strong>Appraisal &amp; Increment:</strong> Annual appraisal eligibility arises after one year of continuous service (${app.dateStr}).</li>
+           <li><strong>Notice Period:</strong> Either party may terminate employment by providing 30 days' written notice or salary in lieu thereof.</li>
+         </ol>
+         <div class="sig-row">
+           <div class="sig-box">${esc(hrLabel)}</div>
+           <div class="sig-box">${esc(dirLabel)}</div>
+           <div class="sig-box">Accepted: ${esc(e.NAME_OF_EMPLOYEE)}</div>
+         </div>`,
+        'HR/APT-04', h.name
+      );
+
+      const p5 = pageWrap(
+        lhHeader(h),
+        `<div class="doc-heading">Page 5 — Code of Conduct (Part I)</div>
+         ${empHdr}
+         <p style="font-size:11.5px;">Every employee of <strong>${esc(h.name)}</strong> is expected to uphold the highest standards of integrity, safety, and patient-centered care:</p>
+         <table class="doc-table">
+           <thead><tr><th style="width:10%;">Clause</th><th style="width:28%;">Policy Area</th><th>Expected Standard of Conduct</th></tr></thead>
+           <tbody>
+             <tr><td>5.1</td><td>Punctuality &amp; Attendance</td><td>Report on time for assigned shifts; inform HOD in advance for leave or emergencies.</td></tr>
+             <tr><td>5.2</td><td>Uniform &amp; ID Badge</td><td>Wear clean prescribed attire/apron and display visible ID card during duty hours.</td></tr>
+             <tr><td>5.3</td><td>Patient Dignity &amp; Rights</td><td>Treat patients and attendants with respect, empathy, and non-discriminatory care.</td></tr>
+             <tr><td>5.4</td><td>Confidentiality</td><td>Maintain strict secrecy of patient medical records, diagnoses, and hospital data.</td></tr>
+             <tr><td>5.5</td><td>Infection Control &amp; BMW</td><td>Follow hand hygiene, PPE protocols, needle-stick safety, and segregation norms.</td></tr>
+             <tr><td>5.6</td><td>Conflict of Interest</td><td>Do not accept unauthorized gifts, commissions, or outside engagements affecting duty.</td></tr>
+           </tbody>
+         </table>
+         <div class="sig-row"><div class="sig-box">${esc(hrLabel)}</div><div class="sig-box">${esc(qmLabel)}</div></div>`,
+        'HR/COC-05A', 'Governance Policy'
+      );
+
+      const p6 = pageWrap(
+        lhHeader(h),
+        `<div class="doc-heading">Page 6 — Code of Conduct (Part II &amp; Acknowledgment)</div>
+         ${empHdr}
+         <p style="font-size:11.5px;"><strong>Prohibited Acts &amp; Disciplinary Measures:</strong></p>
+         <ul style="font-size:11.5px;line-height:1.58;padding-left:18px;">
+           <li>Falsification, tampering, or unauthorized removal of clinical, billing, or HR registers.</li>
+           <li>Insubordination, verbal abuse, harassment, or disruptive behavior on hospital premises.</li>
+           <li>Reporting for duty under the influence of alcohol or prohibited substances.</li>
+           <li>Unauthorized disclosure of institutional policies, photographs, or patient information.</li>
+           <li>Negligence or abandonment of duty resulting in patient harm or statutory breach.</li>
+         </ul>
+         <div style="border:1px solid #334155;background:#f8fafc;padding:10px;border-radius:6px;margin-top:12px;font-size:11.5px;">
+           <strong>Employee Declaration:</strong> I, <strong>${esc(e.NAME_OF_EMPLOYEE)}</strong> (${esc(e.EMP_ID)}), have read and understood the Code of Conduct (Parts I &amp; II) and agree to abide by all provisions.
+         </div>
+         <div class="sig-row"><div class="sig-box">${esc(e.NAME_OF_EMPLOYEE)}</div><div class="sig-box">${esc(hrLabel)}</div></div>`,
+        'HR/COC-05B', 'Signed Compliance'
+      );
+
+      const p7 = pageWrap(
+        lhHeader(h),
+        `<div class="doc-heading">Page 7 — Pre-Employment Health Checkup &amp; Immunization</div>
+         ${empHdr}
+         <table class="doc-table">
+           <tr><th style="width:35%;">Examination Date</th><td>${dSample}</td><th style="width:25%;">Fitness Status</th><td><strong>FIT FOR DUTY</strong></td></tr>
+           <tr><th>Blood Pressure</th><td>${rand(110,126)}/${rand(70,84)} mmHg</td><th>Pulse / SpO2</th><td>${rand(68,84)} bpm / ${rand(97,99)}%</td></tr>
+           <tr><th>Vision &amp; Hearing</th><td>Normal</td><th>Systemic Exam</th><td>WNL</td></tr>
+         </table>
+         <table class="doc-table">
+           <thead><tr><th>Immunization</th><th>Dose 1</th><th>Dose 2</th><th>Booster / Titer</th><th>Remarks</th></tr></thead>
+           <tbody>
+             <tr><td>Hepatitis B</td><td>Completed</td><td>Scheduled</td><td>As per Protocol</td><td>Healthcare Worker</td></tr>
+             <tr><td>Tetanus Toxoid</td><td>Completed</td><td>-</td><td>Every 5–10 Yrs</td><td>Verified</td></tr>
+             <tr><td>Varicella / MMR</td><td>Screened</td><td>-</td><td>If Indicated</td><td>Occupational Health</td></tr>
+           </tbody>
+         </table>
+         <div class="sig-row"><div class="sig-box">${esc(icnLabel)}</div><div class="sig-box">${esc(rmoLabel)}</div></div>`,
+        'HR/PHC-06', 'Occupational Health'
+      );
+
+      const p8 = pageWrap(
+        lhHeader(h),
+        `<div class="doc-heading">Page 8 — Employee Health Needs &amp; Compensation Letter</div>
+         <p style="font-size:11.5px;"><strong>Ref:</strong> ${esc(refNo)}/OH &nbsp;|&nbsp; <strong>Date:</strong> ${dJoin}</p>
+         ${empHdr}
+         <p style="font-size:11.5px;">Dear <strong>${esc(e.NAME_OF_EMPLOYEE)}</strong>, in accordance with NABH occupational health standards and institutional welfare policy, you are entitled to:</p>
+         <ol style="font-size:11.5px;line-height:1.6;padding-left:18px;">
+           <li>Pre-employment medical screening and annual preventive health checkups.</li>
+           <li>Hepatitis B vaccination and post-exposure prophylaxis (PEP) support in case of occupational exposure.</li>
+           <li>Immediate emergency stabilization and first-aid care for on-duty injuries.</li>
+           <li>Statutory ESI / PF / institutional medical assistance as applicable under current rules.</li>
+         </ol>
+         <div class="sig-row"><div class="sig-box">${esc(hrLabel)}</div><div class="sig-box">${esc(e.NAME_OF_EMPLOYEE)}</div></div>`,
+        'HR/EHN-07', h.name
+      );
+
+      const p9 = pageWrap(
+        lhHeader(h),
+        `<div class="doc-heading">Page 9 — Induction &amp; Orientation Record</div>
+         ${empHdr}
+         <p style="font-size:11.5px;"><strong>Orientation Completed On:</strong> ${dInd}</p>
+         <table class="doc-table">
+           <thead><tr><th style="width:8%;">Sr.</th><th>Orientation Module</th><th style="width:18%;">Status</th><th style="width:22%;">Trainer / Dept</th></tr></thead>
+           <tbody>
+             ${[
+               ['Hospital Vision, Mission, Scope & Organogram','Quality Dept'],
+               ['HR Policies, Attendance, Leave & Grievance','HR Dept'],
+               ['Patient Rights, Responsibilities & Consent','Quality / Medical'],
+               ['Hand Hygiene, PPE & Spill Management','Infection Control'],
+               ['Biomedical Waste Segregation & Needle Safety','ICN / BMW Lead'],
+               ['Fire Safety, Evacuation & Code Blue/Red','Safety Officer']
+             ].map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]}</td><td><strong>Completed</strong></td><td>${x[1]}</td></tr>`).join('')}
+           </tbody>
+         </table>
+         <div class="sig-row"><div class="sig-box">${esc(qmLabel)}</div><div class="sig-box">${esc(icnLabel)}</div><div class="sig-box">${esc(e.NAME_OF_EMPLOYEE)}</div></div>`,
+        'HR/IND-08', 'Orientation Verified'
+      );
+
+      const p10 = pageWrap(lhHeader(h,'lab'), `<div class="doc-heading">Page 10 — Pathology Report: Complete Blood Count</div>${ptTbl(repBase+1)}<table class="doc-table"><thead><tr><th>Parameter</th><th>Result</th><th>Unit</th><th>Reference Range</th></tr></thead><tbody><tr><td>Hemoglobin (Hb)</td><td>${rand(12.6,15.6,1)}</td><td>g/dL</td><td>12.0 - 16.0</td></tr><tr><td>Total WBC Count</td><td>${rand(4800,9600)}</td><td>/cumm</td><td>4000 - 11000</td></tr><tr><td>Neutrophils</td><td>${rand(52,68)}</td><td>%</td><td>40 - 75</td></tr><tr><td>Lymphocytes</td><td>${rand(22,38)}</td><td>%</td><td>20 - 45</td></tr><tr><td>Eosinophils</td><td>${rand(2,5)}</td><td>%</td><td>1 - 6</td></tr><tr><td>Monocytes</td><td>${rand(2,7)}</td><td>%</td><td>2 - 10</td></tr><tr><td>Platelet Count</td><td>${rand(1.8,3.8,2)}</td><td>Lakh/cumm</td><td>1.5 - 4.5</td></tr><tr><td>RBC Count</td><td>${rand(4.2,5.4,2)}</td><td>Million/cumm</td><td>4.0 - 5.5</td></tr></tbody></table><div class="sig-row"><div class="sig-box">Lab Technologist</div><div class="sig-box">${esc(pathLabel)}</div></div>`, 'LAB/CBC-09', 'Pathology Lab');
+
+      const p11 = pageWrap(lhHeader(h,'lab'), `<div class="doc-heading">Page 11 — Pathology Report: Serology Screening</div>${ptTbl(repBase+2)}<table class="doc-table"><thead><tr><th>Investigation</th><th>Result</th><th>Method</th><th>Remarks</th></tr></thead><tbody><tr><td>HIV I &amp; II Antibodies</td><td><strong>NON-REACTIVE</strong></td><td>Immunochromatography</td><td>Normal</td></tr><tr><td>HBsAg</td><td><strong>NON-REACTIVE</strong></td><td>ELISA / Rapid</td><td>Normal</td></tr><tr><td>Anti-HCV</td><td><strong>NON-REACTIVE</strong></td><td>ELISA / Rapid</td><td>Normal</td></tr></tbody></table><div class="sig-row"><div class="sig-box">Lab Technologist</div><div class="sig-box">${esc(pathLabel)}</div></div>`, 'LAB/SCR-10', 'Pathology Lab');
+
+      const p12 = pageWrap(lhHeader(h,'lab'), `<div class="doc-heading">Page 12 — Pathology Report: Urine Routine &amp; Microscopy</div>${ptTbl(repBase+3)}<table class="doc-table"><thead><tr><th>Parameter</th><th>Result</th><th>Reference Interval</th></tr></thead><tbody><tr><td>Colour / Appearance</td><td>Pale Yellow / Clear</td><td>Pale Yellow / Clear</td></tr><tr><td>pH</td><td>${rand(5.5,6.8,1)}</td><td>5.0 - 8.0</td></tr><tr><td>Specific Gravity</td><td>${rand(1.010,1.022,3)}</td><td>1.005 - 1.030</td></tr><tr><td>Albumin / Sugar</td><td>Nil</td><td>Nil</td></tr><tr><td>Pus Cells</td><td>${rand(0,2)} /HPF</td><td>0 - 4 /HPF</td></tr><tr><td>Epithelial Cells</td><td>${rand(0,2)} /HPF</td><td>0 - 4 /HPF</td></tr></tbody></table><div class="sig-row"><div class="sig-box">Lab Technologist</div><div class="sig-box">${esc(pathLabel)}</div></div>`, 'LAB/URN-11', 'Pathology Lab');
+
+      const p13 = pageWrap(lhHeader(h,'rad'), `<div class="doc-heading">Page 13 — Radiology Report: Chest X-Ray (PA View)</div>${ptTbl(repBase+4,true)}<table class="doc-table"><tr><th style="width:28%;">Technique</th><td>Digital Chest Radiograph — PA View</td></tr><tr><th>Findings</th><td>Lung fields are clear bilaterally. Costophrenic angles are sharp. Cardiac silhouette and mediastinal contours are normal. Trachea is midline.</td></tr><tr><th>Impression</th><td><strong>Normal chest radiograph. No active cardiopulmonary pathology.</strong></td></tr></table><div class="sig-row"><div class="sig-box">Radiography Tech</div><div class="sig-box">${esc(radLabel)}</div></div>`, 'RAD/CXR-12', 'Radiology Dept');
+
+      const p14 = pageWrap(lhHeader(h), `<div class="doc-heading">Page 14 — Annual Performance Appraisal Form</div>${empHdr}<table class="doc-table"><tr><th>Joining Date</th><td>${dJoin}</td><th>Eligibility Date</th><td>${app.dateStr}</td></tr><tr><th>Status</th><td colspan="3"><strong>${app.text}</strong></td></tr></table><table class="doc-table"><thead><tr><th>Sr.</th><th>Appraisal Parameter</th><th style="width:12%;">Max</th><th style="width:12%;">Score</th></tr></thead><tbody>${['Job Knowledge & Clinical Accuracy','Attendance & Reliability','Patient Safety & Infection Control','Teamwork & Communication','SOP Documentation & Compliance'].map((x,i)=>`<tr><td>${i+1}</td><td>${x}</td><td>10</td><td>${app.ok?rand(8,10):'-'}</td></tr>`).join('')}</tbody></table><div class="sig-row"><div class="sig-box">${esc(hrLabel)}</div><div class="sig-box">${esc(rmoLabel)}</div><div class="sig-box">${esc(dirLabel)}</div></div>`, 'HR/APR-13', app.text);
+
+      const p15 = pageWrap(lhHeader(h), `<div class="doc-heading">Page 15 — Privilege Form I (General Privileges)</div>${empHdr}<p style="font-size:11.5px;"><strong>Effective Date:</strong> ${dPriv}</p><table class="doc-table"><thead><tr><th>General Privilege</th><th>Requested</th><th>Status</th></tr></thead><tbody>${['Institutional access for assigned duty hours','Attendance & duty roster viewing','Quality & safety committee participation','Incident & near-miss reporting'].map(x=>`<tr><td>${x}</td><td>Yes</td><td><strong>Granted</strong></td></tr>`).join('')}</tbody></table><div class="sig-row"><div class="sig-box">${esc(e.NAME_OF_EMPLOYEE)}</div><div class="sig-box">${esc(hrLabel)}</div><div class="sig-box">${esc(dirLabel)}</div></div>`, 'HR/PRV1-14', 'General Privileges');
+
+      const privMap = {
+        CONSULTANT: ['Independent OPD/IPD specialist consultations','Diagnostic investigations & prescribing','Specialty procedures within credentialing','Discharge & referral sign-off'],
+        RMO: ['Emergency triage & initial stabilization','Inpatient rounds & treatment orders','BLS/ACLS resuscitation support','Clinical handover & documentation'],
+        NURSE: ['Vital signs & nursing care planning','Medication administration per orders','Cannulation, dressing & ward procedures','Infection control & shift handover'],
+        PARAMED: ['Departmental diagnostic/technical equipment operation','Sample handling & QC logging','SOP adherence & calibration tracking','Safety & maintenance registers'],
+        ADMIN: ['Administrative documentation & filing','Front-office & coordination support','Compliance register maintenance','Internal communication & scheduling']
+      };
+      const rows = (privMap[cat] || privMap.PARAMED).map(r => `<tr><td>${r}</td><td>Yes</td><td><strong>Approved</strong></td></tr>`).join('');
+      const p16 = pageWrap(lhHeader(h), `<div class="doc-heading">Page 16 — Privilege Form II (${cat} Privileges)</div>${empHdr}<p style="font-size:11.5px;"><strong>Effective Date:</strong> ${dPriv}</p><table class="doc-table"><thead><tr><th>Role-Specific Privilege (${cat})</th><th>Requested</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table><div class="sig-row"><div class="sig-box">${esc(e.NAME_OF_EMPLOYEE)}</div><div class="sig-box">${esc(rmoLabel)}</div><div class="sig-box">${esc(dirLabel)}</div></div>`, 'HR/PRV2-15', cat);
+
+      const p17 = pageWrap(lhHeader(h), `<div class="doc-heading">Page 17 — Employee Identification Card</div><div style="max-width:380px;margin:24px auto;">${buildIdCardBox(e,h)}</div>`, 'HR/IDC-16', h.name);
+
+      return [p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17].join('');
+    }
+
+    function buildIdCardBox(e, h) {
+      return `<div class="id-card">${h.lhHospital?`<img src="${h.lhHospital}" style="max-height:42px;display:block;margin:0 auto 4px;" />`:`<div style="font-weight:800;color:#991b1b;text-align:center;font-size:14px;">${esc(h.name)}</div>`}<div style="text-align:center;font-size:11px;font-weight:700;border-bottom:1.5px solid #991b1b;padding-bottom:4px;margin-bottom:8px;">IDENTITY CARD</div><div style="display:flex;gap:10px;align-items:flex-start;"><div>${photoBoxHtml(e,70,88)}</div><div style="line-height:1.55;font-size:11.5px;flex:1;"><div><strong>ID:</strong> ${esc(e.EMP_ID)}</div><div><strong>Name:</strong> ${esc(e.NAME_OF_EMPLOYEE)}</div><div><strong>Category:</strong> ${esc(e.STAFF_CATEGORY||'PARAMED')}</div><div><strong>Post:</strong> ${esc(e.POST)}</div><div><strong>Dept:</strong> ${esc(e.DEPARTMENT||'-')}</div><div><strong>Contact:</strong> ${esc(e.PHONE||'-')}</div></div></div></div>`;
+    }
+
+    function openPrintOverlay(title, html) {
+      document.getElementById('printTitle').textContent = title;
+      document.getElementById('printPagesContainer').innerHTML = html;
+      document.getElementById('printPreviewOverlay').classList.remove('hidden');
+    }
+
+    window.openFullFile = (empId) => {
+      const h = getHospital(activeHospitalId), e = db.employees.find(x => x.EMP_ID === empId && x.hospitalId === activeHospitalId);
+      if (e && h) openPrintOverlay(`17-Page Dossier — ${e.NAME_OF_EMPLOYEE}`, buildAll17Pages(e, h));
+    };
+    window.openSingleId = (empId) => {
+      const h = getHospital(activeHospitalId), e = db.employees.find(x => x.EMP_ID === empId && x.hospitalId === activeHospitalId);
+      if (e && h) openPrintOverlay(`ID Card — ${e.NAME_OF_EMPLOYEE}`, `<div class="a4-page"><div class="id-grid">${buildIdCardBox(e,h)}</div></div>`);
+    };
+    window.updateEmpCat = (empId, val) => {
+      const e = db.employees.find(x => x.EMP_ID === empId && x.hospitalId === activeHospitalId);
+      if (e) { e.STAFF_CATEGORY = val; saveDb(); }
+    };
+    window.triggerRowPhoto = (empId) => {
+      const inp = document.createElement('input'); inp.type='file'; inp.accept='image/*';
+      inp.onchange = () => {
+        const f = inp.files[0]; if (!f) return;
+        const r = new FileReader(); r.onload = () => {
+          const e = db.employees.find(x => x.EMP_ID === empId && x.hospitalId === activeHospitalId);
+          if (e) { e.PHOTO_BASE64 = r.result; saveDb(); renderEmployees(); }
+        }; r.readAsDataURL(f);
+      }; inp.click();
+    };
+    window.deleteEmployee = (empId) => {
+      if (!confirm('Remove ' + empId + '?')) return;
+      db.employees = db.employees.filter(x => !(x.EMP_ID === empId && x.hospitalId === activeHospitalId));
+      saveDb(); renderEmployees();
+    };
+
+    function renderHospitals() {
+      activeHospitalId = null;
+      document.getElementById('viewWorkspace').classList.add('hidden');
+      document.getElementById('viewHospitals').classList.remove('hidden');
+      document.getElementById('hospitalGrid').innerHTML = db.hospitals.map(h => {
+        const count = db.employees.filter(e => e.hospitalId === h.id).length;
+        return `<div class="hosp-card" onclick="openHospital('${esc(h.id)}')"><div style="display:flex;justify-content:space-between;align-items:center;"><strong style="font-size:16px;color:var(--brand);">${esc(h.name)}</strong><span class="badge ok">${count} Staff</span></div><div style="font-size:12px;color:var(--muted);margin-top:4px;">${esc(h.tagline || h.id)}</div></div>`;
+      }).join('');
+    }
+
+    window.openHospital = (id) => {
+      activeHospitalId = id; const h = getHospital(id); if (!h) return renderHospitals();
+      document.getElementById('viewHospitals').classList.add('hidden');
+      document.getElementById('viewWorkspace').classList.remove('hidden');
+      document.getElementById('wsTitle').textContent = `${h.name} (${h.id})`;
+      document.getElementById('wsMeta').textContent = `Shared Office Workspace • Auto-synced across logins`;
+      renderEmployees();
+    };
+
+    function renderEmployees() {
+      const q = (document.getElementById('empSearch').value || '').toLowerCase();
+      const list = db.employees.filter(e => {
+        if (e.hospitalId !== activeHospitalId) return false;
+        if (activeCatFilter !== 'ALL' && (e.STAFF_CATEGORY || 'PARAMED') !== activeCatFilter) return false;
+        return !q || `${e.EMP_ID} ${e.NAME_OF_EMPLOYEE} ${e.POST} ${e.DEPARTMENT}`.toLowerCase().includes(q);
+      });
+      const tbody = document.getElementById('empTableBody');
+      if (!list.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);">No records yet. Click Fetch Sheets.</td></tr>'; return; }
+      tbody.innerHTML = list.map(e => {
+        const src = getPhotoSrc(e);
+        const cat = e.STAFF_CATEGORY || 'PARAMED';
+        return `<tr>
+          <td>${src ? `<img src="${src}" class="thumb-photo" />` : `<div class="thumb-empty">No<br/>Photo</div>`}</td>
+          <td><strong>${esc(e.EMP_ID)}</strong></td>
+          <td><strong>${esc(e.NAME_OF_EMPLOYEE)}</strong><br><span style="font-size:11px;color:var(--muted);">${esc(e.PHONE || '')}</span></td>
+          <td><select class="input" style="width:125px;padding:4px;" onchange="updateEmpCat('${esc(e.EMP_ID)}', this.value)">
+            ${['CONSULTANT','RMO','NURSE','PARAMED','ADMIN'].map(c => `<option value="${c}" ${cat===c?'selected':''}>${c}</option>`).join('')}
+          </select></td>
+          <td>${esc(e.POST)} (${esc(e.DEPARTMENT || '-')})</td>
+          <td>${esc(e.DATE_OF_JOINING)}</td>
+          <td class="row-actions">
+            <button type="button" class="btn btn-red btn-sm" onclick="openFullFile('${esc(e.EMP_ID)}')">📄 17-Page</button>
+            <button type="button" class="btn btn-gold btn-sm" onclick="openSingleId('${esc(e.EMP_ID)}')">🪪 ID</button>
+            <button type="button" class="btn btn-light btn-sm" onclick="triggerRowPhoto('${esc(e.EMP_ID)}')">📷 Photo</button>
+            <button type="button" class="btn btn-light btn-sm" onclick="deleteEmployee('${esc(e.EMP_ID)}')">🗑</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.querySelectorAll('[data-cat]').forEach(btn => {
+      btn.addEventListener('click', () => { activeCatFilter = btn.dataset.cat; renderEmployees(); });
+    });
+
+    document.getElementById('btnCopyFormLink').addEventListener('click', () => {
+      const h = getHospital(activeHospitalId);
+      const code = (db.licenses[h.id] || {}).code || 'UMB-LIVE';
+      const formBase = new URL('./form.html', window.location.href).href;
+      const link = `${formBase}?hid=${encodeURIComponent(h.id)}&hname=${encodeURIComponent(h.name)}&code=${encodeURIComponent(code)}&gw=${encodeURIComponent(GATEWAY_URL)}`;
+      navigator.clipboard?.writeText(link).catch(() => {});
+      prompt('Hospital Form Link (copied):', link);
+    });
+
+    document.getElementById('btnFetchSheets').addEventListener('click', async () => {
+      const h = getHospital(activeHospitalId);
+      try {
+        const res = await fetch(GATEWAY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'fetchHospitalRoster', hospitalId: h.id })
+        });
+        const data = JSON.parse(await res.text());
+        if (!data.ok) return alert(data.error || 'Fetch failed.');
+        let added = 0;
+        (data.records || []).forEach(r => {
+          const dup = db.employees.find(e => e.hospitalId === h.id && e.NAME_OF_EMPLOYEE === r.NAME_OF_EMPLOYEE && e.DATE_OF_JOINING === r.DATE_OF_JOINING);
+          if (dup) {
+            dup.PHOTO_URL = r.PHOTO_URL || dup.PHOTO_URL || '';
+            dup.STAFF_CATEGORY = r.STAFF_CATEGORY || dup.STAFF_CATEGORY || 'PARAMED';
+            return;
+          }
+          db.employees.unshift({ ...r, EMP_ID: 'HR' + Math.floor(1000 + Math.random() * 8999), hospitalId: h.id, PHOTO_BASE64: '' });
+          added++;
+        });
+        saveDb(); renderEmployees();
+        alert(`Fetched ${added} new record(s) with photos & categories.`);
+      } catch (err) { alert('Fetch error: ' + err.message); }
+    });
+
+    document.getElementById('btnAllFullFiles').addEventListener('click', () => {
+      const h = getHospital(activeHospitalId), list = db.employees.filter(e => e.hospitalId === activeHospitalId);
+      if (!list.length) return alert('No records.');
+      openPrintOverlay(`17-Page Dossiers — ${h.name}`, list.map(e => buildAll17Pages(e,h)).join(''));
+    });
+    document.getElementById('btnAllIdCards').addEventListener('click', () => {
+      const h = getHospital(activeHospitalId), list = db.employees.filter(e => e.hospitalId === activeHospitalId);
+      if (!list.length) return alert('No records.');
+      openPrintOverlay(`ID Cards — ${h.name}`, `<div class="a4-page"><div class="id-grid">${list.map(e => buildIdCardBox(e,h)).join('')}</div></div>`);
+    });
+
+    document.getElementById('btnSyncCloud').addEventListener('click', async () => {
+      await pullGlobalConfig();
+      alert('Synced ' + db.hospitals.length + ' hospital(s) from cloud.');
+    });
+
+    document.getElementById('btnNewHospital').addEventListener('click', () => {
+      editingHospitalId = null;
+      document.getElementById('cfg_id').value = 'HOSP-' + String(db.hospitals.length + 1).padStart(3,'0');
+      ['cfg_name','cfg_tagline','cfg_hr','cfg_rmo','cfg_qm','cfg_director','cfg_icn','cfg_bme','cfg_path','cfg_rad'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('hospModal').classList.remove('hidden');
+    });
+    document.getElementById('btnEditHospital').addEventListener('click', () => {
+      const h = getHospital(activeHospitalId); if (!h) return;
+      editingHospitalId = h.id;
+      ['id','name','tagline','hr','rmo','qm','director','icn','bme','path','rad'].forEach(k => document.getElementById('cfg_'+k).value = h[k] || '');
+      document.getElementById('hospModal').classList.remove('hidden');
+    });
+    function readFile(id) {
+      return new Promise(res => {
+        const f = document.getElementById(id).files[0]; if (!f) return res(null);
+        const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f);
+      });
+    }
+    document.getElementById('saveHospModal').addEventListener('click', async () => {
+      const id = document.getElementById('cfg_id').value.trim(), name = document.getElementById('cfg_name').value.trim();
+      if (!id || !name) return alert('ID and Name required.');
+      const prev = editingHospitalId ? (getHospital(editingHospitalId) || {}) : {};
+      const obj = {
+        id, name,
+        tagline: document.getElementById('cfg_tagline').value.trim(),
+        hr: document.getElementById('cfg_hr').value.trim(), rmo: document.getElementById('cfg_rmo').value.trim(),
+        qm: document.getElementById('cfg_qm').value.trim(), director: document.getElementById('cfg_director').value.trim(),
+        icn: document.getElementById('cfg_icn').value.trim(), bme: document.getElementById('cfg_bme').value.trim(),
+        path: document.getElementById('cfg_path').value.trim(), rad: document.getElementById('cfg_rad').value.trim(),
+        lhHospital: (await readFile('cfg_lh_hosp')) || prev.lhHospital || '',
+        lhLab: (await readFile('cfg_lh_lab')) || prev.lhLab || '',
+        lhRad: (await readFile('cfg_lh_rad')) || prev.lhRad || ''
+      };
+      const idx = db.hospitals.findIndex(x => x.id === editingHospitalId);
+      if (idx >= 0) db.hospitals[idx] = obj; else db.hospitals.push(obj);
+      if (!db.licenses[id]) db.licenses[id] = { status:'ACTIVE', validTill:'2027-12-31', code:'UMB-' + Math.random().toString(36).slice(2,8).toUpperCase() };
+      saveDb();
+      await pushGlobalConfig();
+      document.getElementById('hospModal').classList.add('hidden');
+      if (activeHospitalId) openHospital(id); else renderHospitals();
+    });
+
+    document.getElementById('btnOpenAdmin').addEventListener('click', () => {
+      document.getElementById('adminAuthPane').classList.remove('hidden');
+      document.getElementById('adminConsolePane').classList.add('hidden');
+      document.getElementById('adminModal').classList.remove('hidden');
+    });
+    document.getElementById('btnUnlockAdmin').addEventListener('click', () => {
+      if (document.getElementById('adminPinInput').value !== ADMIN_PASSCODE) return alert('Invalid passcode.');
+      document.getElementById('adminAuthPane').classList.add('hidden');
+      document.getElementById('adminConsolePane').classList.remove('hidden');
+      document.getElementById('adminLicenseRows').innerHTML = db.hospitals.map(h => {
+        const lic = db.licenses[h.id] || { status:'ACTIVE', validTill:'2027-12-31', code:'' };
+        return `<tr><td><strong>${esc(h.name)}</strong><br><small>${esc(h.id)}</small></td><td><span class="badge ok">${lic.status}</span></td><td>${lic.validTill}</td><td><code>${lic.code}</code></td><td><button class="btn btn-light btn-sm" onclick="pushGlobalConfig()">Sync</button></td></tr>`;
+      }).join('');
+    });
+
+    document.getElementById('closeHospModal').addEventListener('click', () => document.getElementById('hospModal').classList.add('hidden'));
+    document.getElementById('cancelHospModal').addEventListener('click', () => document.getElementById('hospModal').classList.add('hidden'));
+    document.getElementById('closeAdminModal').addEventListener('click', () => document.getElementById('adminModal').classList.add('hidden'));
+    document.getElementById('closePrintOverlay').addEventListener('click', () => document.getElementById('printPreviewOverlay').classList.add('hidden'));
+    document.getElementById('btnHome').addEventListener('click', renderHospitals);
+    document.getElementById('btnBackHospitals').addEventListener('click', renderHospitals);
+    document.getElementById('empSearch').addEventListener('input', renderEmployees);
+
+    renderHospitals();
+    pullGlobalConfig();
+  </script>
+</body>
+</html>
